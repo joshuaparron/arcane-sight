@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arcane Sight</title>
+<meta name="claude:search" content="Arcane Sight forecasts which decks people will bring to the next Grand Archive TCG Ascent. Players enter a room size to see expected matches against each deck, look up matchup win rates by season, find decks worth trying, and check how past forecasts scored. Deep blue page with a large eye whose iris is the forecast, like a metagame and tier list tracker.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&amp;family=Source+Sans+3:wght@400;700&amp;display=swap">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#0b1442;color:#f0f3ff;font:17px/1.45 'Source Sans 3',system-ui,sans-serif;font-variant-numeric:tabular-nums lining-nums}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px 40px}
+a{color:inherit}button,select,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid #79c8ff;outline-offset:2px}
+h1,h2,.brand b{font-family:Marcellus,Georgia,serif;font-weight:700}
+h1{font-size:36px;line-height:1.1;margin:28px 0 8px}h2{font-size:24px;line-height:1.2;margin:0 0 8px}
+.mute{color:#b6c4f7}.dim{color:#93a3da}.small{font-size:15px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+nav{display:flex;flex-wrap:wrap;gap:4px 28px;align-items:center;padding:12px 0;border-bottom:1px solid #2a3b80}
+.brand{display:flex;gap:10px;align-items:center;margin-right:auto;text-decoration:none}.brand b{font-size:22px;letter-spacing:.08em;line-height:1.1}.brand br{display:none}
+.tabs{display:flex;gap:4px 28px}
+.tabs a{display:flex;align-items:center;min-height:44px;text-decoration:none;border-bottom:3px solid transparent}
+.tabs a[aria-current]{border-color:#79c8ff;color:#79c8ff}.tabs .s{display:none}
+table{width:100%;border-collapse:separate;border-spacing:0}th,td{text-align:left;padding:4px 8px}
+thead th{color:#b6c4f7;font-weight:400}td.n,th.n{text-align:right}
+.line td,.line th{border-bottom:1px solid #2a3b80}
+.pill{min-height:44px;padding:0 18px;border-radius:22px;border:1px solid #4a60b8;background:transparent}
+.pill[aria-pressed=true],.seg button[aria-pressed=true]{background:#79c8ff;color:#0a1138}
+.seg{display:inline-flex;gap:2px;padding:3px;border:1px solid #4a60b8;border-radius:28px}
+.seg button{min-height:44px;padding:0 18px;border:0;border-radius:22px;background:transparent;font-weight:700}
+.num{width:96px;font-size:30px;font-weight:700;background:#0a1138;border:2px solid #79c8ff;border-radius:12px;padding:4px 8px;text-align:center}
+.panel{background:#121d57;border:1px solid #2a3b80;border-radius:18px;padding:20px}
+.cols{display:flex;flex-wrap:wrap;gap:40px;padding-top:32px}
+.pick{display:block;width:100%;min-height:44px;border:0;background:transparent;text-align:left;padding:4px 0}
+.el{font-size:14px;font-weight:400;color:#b6c4f7}.el svg{vertical-align:-1px;margin-right:3px}
+tr.on th,tr.on td{background:#243785}
+.scroll{overflow-x:auto}
+.grid{min-width:980px}.grid th,.grid td{border-bottom:2px solid #0b1442;border-right:2px solid #0b1442;padding:4px 6px}
+.grid thead th{font-size:14px;line-height:1.2;text-align:center;color:#f0f3ff;font-weight:700}
+.grid thead th:first-child{text-align:left;color:#b6c4f7;font-weight:400}
+.grid th:first-child{position:sticky;left:0;z-index:1;background:#0b1442;width:13%}
+.grid td{text-align:center;height:56px;line-height:1.15}.grid td b{font-size:19px}.grid td div{font-size:14px}
+.key{display:flex;flex-wrap:wrap;gap:8px 24px;margin:0 0 16px;font-size:15px}.key span{display:flex;align-items:center;gap:8px}
+.key i{width:18px;height:18px;border-radius:5px;border:1px solid #4a60b8}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:16px}.full{grid-column:1/-1}
+.chips{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:16px}.chips>div{text-align:center}
+.chip{border-radius:8px;padding:8px 2px;font-weight:700;text-align:center}.chips small{display:block;font-size:14px;color:#b6c4f7;margin-top:4px;line-height:1.2}
+.bar{height:10px;border-radius:5px;background:#192662;display:block}.bar u{display:block;height:10px;border-radius:5px;background:#5a6cb8}.bar u.best{background:#79c8ff}
+.score{display:grid;grid-template-columns:200px 1fr 44px;gap:10px;align-items:center;min-height:32px}
+footer{border-top:1px solid #2a3b80;margin-top:48px;padding-top:20px;color:#b6c4f7;font-size:15px}footer p{max-width:80ch}
+@media (max-width:700px){
+ body{font-size:15px;line-height:1.35}
+ .wrap{padding:0 14px 24px}
+ nav{flex-wrap:nowrap;gap:4px;padding:0;justify-content:space-between}
+ .brand{gap:6px;min-height:44px}.brand svg{width:30px;height:30px}.brand b{font-size:14px}.brand br{display:inline}
+ .tabs{gap:2px}.tabs a{padding:0 5px}.tabs .l{display:none}.tabs .s{display:inline}
+ h1{font-size:21px;margin:12px 0 4px}h2{font-size:19px}
+ th,td{padding:2px 6px}
+}
+@media (max-width:370px){.brand b{display:none}}
+</style></head>
+<body>
+<div class="wrap">
+<nav aria-label="Main"></nav>
+<main id="view"><p class="mute">Loading the forecast…</p></main>
+<footer id="foot" hidden></footer>
+</div>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MARK='<svg width="40" height="40" viewBox="0 0 120 120" aria-hidden="true"><path d="M60 2L74.1 45.9L118 60L74.1 74.1L60 118L45.9 74.1L2 60L45.9 45.9Z" fill="#79c8ff"/><path d="M85.5 34.5L76 60L85.5 85.5L60 76L34.5 85.5L44 60L34.5 34.5L60 44Z" fill="#79c8ff"/><path d="M24 60Q60 28 96 60Q60 92 24 60Z" fill="#0b1442" stroke="#f0f3ff" stroke-width="5" stroke-linejoin="round"/><circle cx="60" cy="60" r="11" fill="#f0f3ff"/></svg>';
+const ICON={
+ FIRE:'<path d="M7 1c.5 2.6 4 4 4 7.5A4 4 0 0 1 3 9c0-1.6.7-2.6 1.6-3.4.1 1 .6 1.6 1.3 1.9C5.6 5 6 2.8 7 1z" fill="currentColor"/>',
+ WATER:'<path d="M7 1C9 4.4 11 6.6 11 9a4 4 0 0 1-8 0c0-2.4 2-4.6 4-8z" fill="currentColor"/>',
+ WIND:'<path d="M1 5h7a2 2 0 1 0-2-2M1 8h10a2 2 0 1 1-2 2M1 11h4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>'};
+const title=s=>s?s[0]+s.slice(1).toLowerCase():'';
+const elem=e=>ICON[e]?`<svg aria-hidden="true" viewBox="0 0 14 14" width="11" height="11">${ICON[e]}</svg>${title(e)}`:'';
+const VIEWS=[['forecast','Forecast','Forecast'],['matchups','Matchups','Matchups'],['try','Decks to try','Try'],['report','Report card','Report']];
+const phone=matchMedia('(max-width:700px)');
+let D, TOP;
+const S={n:'412',rounds:'',sel:0,pct:false,season:4,deck:0,grid:false,open:0};
+
+/* ---------- forecast ---------- */
+// Likely range of players on a deck: forecast error (0.156*sqrt(share) covers 8 in 10) plus who turns up.
+function range(p,N){
+  const sd=0.156*Math.sqrt(p)/1.2816, nu=p*(1-p)/(sd*sd)-1, a=p*nu, b=(1-p)*nu;
+  let q=1; for(let i=0;i<N;i++) q*=(b+i)/(a+b+i);
+  let cum=0, lo=null;
+  for(let k=0;k<=N;k++){
+    cum+=q; if(lo===null&&cum>=0.1) lo=k; if(cum>=0.9) return [lo,k];
+    q*=(N-k)/(k+1)*(a+k)/(b+N-k-1);
+  }
+  return [lo===null?0:lo,N];
+}
+// Swiss rounds usually run at each size, from .asphodel/paradise events.
+const usualRounds=n=>n<=16?3:n<=32?5:n<=64?6:n<=128?7:n<150?8:n<300?12:n<550?13:14;
+function room(){const v=parseInt(S.n,10);return Number.isFinite(v)?Math.min(2000,Math.max(8,v)):412}
+function rounds(){const v=parseInt(S.rounds,10);return Number.isFinite(v)?Math.min(20,Math.max(1,v)):usualRounds(room())}
+
+// 100 marks, one per 1% of the room, shaded by the deck that covers them.
+function eye(count,label){
+  const pt=(r,a)=>`${(360+r*Math.sin(a*Math.PI/180)).toFixed(1)} ${(220-r*Math.cos(a*Math.PI/180)).toFixed(1)}`;
+  const spans=[];let at=0;
+  TOP.forEach(d=>{spans.push([at,at+d.share*3.6]);at+=d.share*3.6});
+  spans.push([at,360]);
+  const groups=spans.map(([from,to],i)=>{
+    let p='';
+    for(let k=0;k<100;k++){
+      const a=Math.max(from,k*3.6+.5), b=Math.min(to,k*3.6+3.1);
+      if(b>a) p+=`M${pt(158,a)}L${pt(158,b)}L${pt(100,b)}L${pt(100,a)}Z`;
+    }
+    const d=TOP[i];
+    if(!d) return `<g fill="#232f6b"><title>Other decks</title><path d="${p}"/></g>`;
+    return `<g fill="${i===S.sel?'#79c8ff':i%2?'#35468f':'#5a6cb8'}" data-a="sel" data-v="${i}" style="cursor:pointer"><title>${esc(d.name)} · ${d.share.toFixed(1)}%</title><path d="${p}"/></g>`;
+  }).join('');
+  return `<svg viewBox="0 0 720 440" role="img" aria-label="${esc(label)}" style="width:100%;display:block"><path d="M8 220Q360 -200 712 220Q360 640 8 220Z" fill="#d7e2ff"/><circle cx="360" cy="220" r="168" fill="#0a1138"/>${groups}<circle cx="360" cy="220" r="92" fill="#050a26"/><text x="360" y="240" text-anchor="middle" fill="#f0f3ff" font-size="56" font-weight="700">${count}</text></svg>`;
+}
+
+function forecast(){
+  const N=room(), R=rounds(), small=phone.matches, pct=S.pct;
+  const sel=TOP[S.sel], chance=d=>Math.round(100*(1-Math.pow(1-d.share/100,R)));
+  const value=d=>pct?d.share.toFixed(1)+'%':(d.share*R/100).toFixed(1);
+  const third=d=>{if(!pct)return chance(d)+'%';const b=range(d.share/100,N);return Math.round(b[0]/N*100)+' to '+Math.round(b[1]/N*100)+'%'};
+  const of=pct?'of the room':`matches in ${R} rounds`;
+  const hint=pct?'':`${chance(sel)}% ${small?'to':'chance you'} face it`;
+  const listed=TOP.reduce((a,d)=>a+d.share,0);
+  const rest=pct?`${(100-listed).toFixed(1)}% of the room is on other decks.`:`About ${(R*(1-listed/100)).toFixed(1)} of your ${R} rounds would be against other decks.`;
+  const fresh=new Date(D.as_of+'T12:00:00Z').toLocaleDateString('en-US',{month:small?'short':'long',day:'numeric',timeZone:'UTC'});
+  const inputs=`<input class="num" data-k="n" type="number" inputmode="numeric" min="8" max="2000" aria-label="Number of players in the room" value="${esc(S.n)}">`;
+  const rin=`<input class="num" data-k="rounds" type="number" inputmode="numeric" min="1" max="20" aria-label="Number of rounds you will play" value="${esc(S.rounds===''?R:S.rounds)}">`;
+  const presets=[[32,'Store event · 32','Store 32'],[128,'Regional · 128','Reg. 128'],[412,'Dallas · 412','Dallas 412'],[618,'Osaka · 618','Osaka 618']]
+    .map(([v,l,s])=>`<button class="pill" data-a="room" data-v="${v}" data-k="p${v}"${small?' style="padding:0;font-size:14px"':''}>${small?s:l}</button>`).join('');
+  const seg=`<div class="seg" role="group" aria-label="Show forecast as"><button data-a="pct" data-v="" data-k="m" aria-pressed="${!pct}">Matches</button><button data-a="pct" data-v="1" data-k="c" aria-pressed="${pct}">${small?'Percent':'Percentages'}</button></div>`;
+  const rows=TOP.map((d,i)=>{
+    const pick=small
+      ?`<button class="pick" data-a="sel" data-v="${i}" data-k="d${i}" aria-pressed="${i===S.sel}" style="display:flex;justify-content:space-between;align-items:center;gap:6px;min-height:38px;padding:0"><b>${esc(d.name)}</b><span class="el">${elem(d.element)}</span></button>`
+      :`<button class="pick" data-a="sel" data-v="${i}" data-k="d${i}" aria-pressed="${i===S.sel}"><b>${esc(d.name)}</b><div class="el">${elem(d.element)}</div></button>`;
+    return `<tr class="line${i===S.sel?' on':''}"><th scope="row">${pick}</th><td class="n" style="font-size:${small?20:27}px;font-weight:700">${value(d)}</td><td class="n mute" style="font-size:${small?14:15}px">${third(d)}</td></tr>`;
+  }).join('');
+  const table=`<table><thead><tr><th scope="col" style="width:50%">Deck</th><th scope="col" class="n" style="width:22%">${pct?'Share':'Matches'}</th><th scope="col" class="n" style="width:28%">${pct?'Likely':'Chance to face'}</th></tr></thead><tbody>${rows}</tbody></table><p class="mute">${rest}</p>`;
+  const explain=`<p class="mute small">${pct?'Percentages are each deck’s share of the room. Likely is where the real share should land about 8 times in 10.':'Matches is the average number of times you would face a deck in the Swiss rounds. Chance to face is the odds of meeting it at least once. It assumes random pairings; real pairings follow your record.'}</p>`;
+  const pic=eye(value(sel),`${sel.name}: ${value(sel)} ${of}`);
+  if(small) return `<div style="display:flex;gap:12px;align-items:center;padding:10px 0 4px"><div style="flex:1">${pic}</div><div style="display:flex;flex-direction:column;gap:8px"><label style="display:flex;gap:8px;align-items:center;justify-content:flex-end">Players${inputs}</label><label style="display:flex;gap:8px;align-items:center;justify-content:flex-end">Rounds${rin}</label></div></div>
+    <p style="margin:0 0 8px;text-align:center"><b>${esc(sel.name)}</b> · ${of} <span style="color:#79c8ff">${hint}</span></p>
+    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">${presets}</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:8px 0 2px"><h1 style="margin:0;font-size:18px">Auckland forecast</h1>${seg}</div>
+    <p class="dim" style="margin:0 0 4px;font-size:14px">Early read: ${D.cbl_decks} new-set decklists, up to ${fresh}</p>${table}${explain}`;
+  return `<div class="cols"><section style="flex:1.2 1 440px"><h1 style="margin:0 0 8px">See the room before you walk in</h1><p class="mute" style="margin:0 0 16px">Ascent Auckland · January 22 to 24, 2027<br><span class="dim">Early read from ${D.cbl_decks} new-set decklists at ${D.cbl_events} events, results up to ${fresh}.</span></p>
+    ${pic}<p style="text-align:center;margin:10px 0 0;font-size:18px"><b>${esc(sel.name)}</b> · ${of}<br><span style="font-size:15px;color:#79c8ff">${hint}</span></p>
+    <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:center;margin:20px 0 14px;font-size:21px"><span>Players in the room</span>${inputs}<span>Rounds</span>${rin}</div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center">${presets}</div><p class="mute small" style="text-align:center">Each of the 100 marks in the iris is 1% of the room. Hover or tap a slice to see its deck.</p></section>
+    <section style="flex:1 1 360px"><div style="display:flex;justify-content:flex-end;margin-bottom:8px">${seg}</div>${table}${explain}</section></div>`;
+}
+
+/* ---------- matchups ---------- */
+// Colored only when the result is unlikely to be luck. Pale is a slight edge, deep a strong one.
+function shade(p,n){
+  if(p===null||n<20||Math.abs(p-.5)<1.96*.5/Math.sqrt(n)) return ['#141f59','#f0f3ff','#b6c4f7'];
+  if(p>.5) return p>=.6?['#1f7a55','#ffffff','#e0fff1']:['#9ee8c4','#0a1138','#0f4634'];
+  return p<=.4?['#b3261e','#ffffff','#ffe6e2']:['#ffb4a8','#2b0f04','#5a2410'];
+}
+function matrix(s){
+  const short=n=>{const e=esc(n);return n.length>8?e.replace(' ','<br>'):e};
+  const head=`<th scope="col">Your deck ↓ against →</th>${s.rows.map(r=>`<th scope="col" style="width:7.8%">${short(r.d)}</th>`).join('')}<th scope="col" style="width:9%;color:#79c8ff">Against these ten</th>`;
+  const body=s.rows.map(r=>{
+    const cells=r.cells.map(c=>{
+      if(!c) return '<td style="background:#192662"><span class="mute">mirror</span></td>';
+      const [p,n]=c;
+      if(p===null||n<20) return `<td><span class="dim">–</span><div class="dim">${Math.round(n)}</div></td>`;
+      const [bg,fg,sub]=shade(p,n);
+      return `<td style="background:${bg}"><b style="color:${fg}">${Math.round(p*100)}%</b><div style="color:${sub}">${Math.round(n)}</div></td>`;
+    }).join('');
+    const last=r.field===null?'<span class="mute small">too few</span>':`<b style="font-size:21px">${r.field}%</b>`;
+    const el=elem(r.el);
+    return `<tr><th scope="row"><b>${esc(r.d)}</b><div class="el">${el?el+' · ':''}${r.share.toFixed(1)}%</div></th>${cells}<td>${last}</td></tr>`;
+  }).join('');
+  return `<p class="mute small">${s.matches.toLocaleString('en-US')} matches from ${s.events.toLocaleString('en-US')} events. Rows are this season’s ten most played decks. ${esc(s.note)}</p>
+    ${phone.matches?'<p style="color:#79c8ff;margin:0 0 8px">Swipe sideways to see more decks →</p>':''}
+    <div class="scroll" data-scroll="grid"><table class="grid"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>
+    <p class="mute small" style="max-width:100ch">A cell is colored only when the result is unlikely to be luck. A dash means fewer than 20 matches. A draw counts as half a win. The last column weights each matchup by how much that deck was played that season and pulls small samples toward 50%.</p>`;
+}
+function matchups(){
+  const s=D.matchups[S.season], small=phone.matches;
+  const tabs=D.matchups.map((x,i)=>`<button ${small?'':'class="pill" '}data-a="season" data-v="${i}" data-k="s${i}" aria-pressed="${i===S.season}"${small?' style="padding:0"':''}>${esc(x.code)}</button>`).join('');
+  const key='<div class="key"><span><i style="background:#1f7a55"></i>Strongly favored, 60%+</span><span><i style="background:#9ee8c4"></i>Favored</span><span><i style="background:#141f59"></i>Too close to call</span><span><i style="background:#ffb4a8"></i>Unfavored</span><span><i style="background:#b3261e"></i>Strongly unfavored, 40% or less</span></div>';
+  if(!small) return `<h1>Matchup Matrix</h1><div role="group" aria-label="Season" style="display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px">${tabs}</div>
+    <p class="mute">How often the deck on the left won against the deck along the top. The small number is how many matches that comes from.</p>${key}${matrix(s)}`;
+  const seg=`<div class="seg" role="group" aria-label="Season" style="display:grid;grid-template-columns:repeat(${D.matchups.length},minmax(0,1fr));margin:10px 0">${tabs}</div>`;
+  if(S.grid) return `${seg}<button class="pill" data-a="grid" data-v="" data-k="grid">← One deck at a time</button><h1>Matchup Matrix</h1>${key}${matrix(s)}`;
+  const row=s.rows[S.deck]||s.rows[0];
+  const list=row.cells.map((c,i)=>{
+    if(!c) return null;
+    const [p,n]=c, ok=p!==null&&n>=20;
+    return {name:s.rows[i].d,n:Math.round(n),pct:ok?Math.round(p*100)+'%':'–',c:shade(ok?p:null,n),sort:ok?p:2};
+  }).filter(Boolean).sort((a,b)=>a.sort-b.sort);
+  return `<h1 class="sr">Matchups</h1>${seg}
+    <div style="display:flex;gap:12px;align-items:flex-end;margin-bottom:8px"><label class="mute" style="flex:1">Your deck<select data-k="deck" style="display:block;width:100%;min-height:44px;margin-top:2px;background:#141f59;border:2px solid #79c8ff;border-radius:10px;padding:0 8px;font-size:19px;font-weight:700;color:#f0f3ff">${s.rows.map((r,i)=>`<option value="${i}"${i===S.deck?' selected':''}>${esc(r.d)}</option>`).join('')}</select></label><div style="text-align:right"><b style="font-size:31px;line-height:1">${row.field===null?'too few':row.field+'%'}</b><div class="mute" style="font-size:14px">vs top ten</div></div></div>
+    <table><tbody>${list.map(o=>`<tr class="line"><th scope="row" style="padding:0;height:47px">${esc(o.name)}</th><td class="n mute" style="font-size:14px">${o.n} matches</td><td style="width:64px;padding:0"><div class="chip" style="background:${o.c[0]};color:${o.c[1]};font-size:18px">${o.pct}</div></td></tr>`).join('')}</tbody></table>
+    <p class="mute">${esc(s.note)} Hardest matchups first. Green is favored, red is unfavored, deeper is stronger. No color means it could be luck.</p>
+    <p><button class="pill" data-a="grid" data-v="1" data-k="grid">See the full grid</button></p>`;
+}
+
+/* ---------- decks to try ---------- */
+function tryView(){
+  const T=D.tries, small=phone.matches, pc=x=>Math.round(x*100);
+  const clear=r=>r.lo>.5;
+  const chip=(o,r)=>{
+    if(o===r.d) return ['mirror','#192662','#b6c4f7'];
+    const c=r.pairs[o]; if(!c) return ['–','transparent','#93a3da'];
+    const k=shade(c[0],c[1]); return [pc(c[0])+'%',k[0],k[1]];
+  };
+  const heading=`<h2 style="margin-top:12px">Possible edges</h2><p class="mute" style="margin:0 0 8px">Above 50%, but close enough that it could be luck.</p>`;
+  const first=T.rows.findIndex(r=>!clear(r));
+  let body;
+  if(small){
+    body=T.rows.map((r,i)=>{
+      const open=S.open===i, p=Object.entries(r.pairs).sort((a,b)=>b[1][0]-a[1][0]), best=p[0], worst=p[p.length-1];
+      const chips=open?`<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:0 10px 10px">${p.map(([o,[w,n]])=>{const k=shade(w,n);return `<div class="chip" style="background:${k[0]};color:${k[1]}"><b style="font-size:18px">${pc(w)}%</b><div style="font-size:14px;font-weight:400">${esc(o)}</div></div>`}).join('')}</div>`:'';
+      return `${i===first?heading:''}<div style="border:1px solid ${clear(r)?'#9ee8c4':'#2a3b80'};border-radius:12px;background:#121d57;margin-bottom:8px"><button data-a="open" data-v="${i}" data-k="o${i}" aria-expanded="${open}" style="display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;padding:10px 12px;text-align:left"><span style="flex:1"><b style="font-size:19px">${esc(r.d)}</b> <span class="mute">${clear(r)?'Clear edge':''}</span><span class="dim" style="display:block">Best ${esc(best[0])} ${pc(best[1][0])}% · Worst ${esc(worst[0])} ${pc(worst[1][0])}%</span></span><b style="font-size:28px">${pc(r.v)}%</b></button>${chips}</div>`;
+    }).join('');
+  }else{
+    body='<div class="cards">'+T.rows.map((r,i)=>{
+      const big=i===0;
+      const chips=T.opp.map(o=>{const [t,bg,fg]=chip(o,r);return `<div><div class="chip" style="background:${bg};color:${fg}">${t}</div><small>${esc(o)}</small></div>`}).join('');
+      return `${i===first?`<div class="full">${heading}</div>`:''}<article class="panel${big?' full':''}"${clear(r)?' style="border:2px solid #9ee8c4"':''}><div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;justify-content:space-between"><div><div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><h2 style="margin:0;font-size:${big?31:24}px">${esc(r.d)}</h2>${clear(r)?'<span style="background:#9ee8c4;color:#0a1138;border-radius:12px;padding:3px 10px;font-size:14px;font-weight:700">Clear edge</span>':''}</div><div class="mute" style="font-size:14px"><span class="el">${elem(r.el)}</span> · ${r.share.toFixed(1)}% of the forecast field · ${r.matches.toLocaleString('en-US')} matches</div></div><div style="text-align:right"><div style="font-size:${big?45:35}px;font-weight:700;line-height:1">${pc(r.v)}%</div><div class="mute" style="font-size:14px">likely ${pc(r.lo)} to ${pc(r.hi)}%</div></div></div><div class="chips">${chips}</div></article>`;
+    }).join('')+'</div>';
+  }
+  return `<h1>Decks to try</h1><p class="mute" style="max-width:80ch">${small?'Win rate against the decks expected in Auckland. Tap for matchups.':'The legal decks that have won most against what we expect to see at Ascent Auckland. The big number is the win rate against those decks, with common ones counting more.'}</p>${body}
+    <p class="mute small" style="max-width:100ch">Measured against ${esc(T.opp.join(', '))}. ${T.nodata.length?esc(T.nodata.join(', '))+' are also expected but have too few matches to count. ':''}Mostly last season’s matches. Left out: Fractal (banned) and decks that ran cards now banned. Win rates also reflect who plays a deck, not only the cards.</p>`;
+}
+
+/* ---------- report card ---------- */
+function report(){
+  const small=phone.matches, B='4 trend + win rate';
+  const all=D.dallas.filter(r=>r.archetype!=='Other'&&r.archetype!=='Rogue').map(r=>({d:r.archetype,f:+r[B],a:+r.actual}));
+  const top=all.slice(0,8), missed=[...all].sort((x,y)=>Math.abs(y.f-y.a)-Math.abs(x.f-x.a)).slice(0,4);
+  const M=[['Trend and win rate',D.misses[3]],['Weighted average',D.misses[1]],['Trend',D.misses[2]],['Repeat the last Ascent',D.misses[0]]];
+  const bars=M.map(([n,v],i)=>`<div class="score"${small?' style="grid-template-columns:138px 1fr 40px;min-height:28px"':''}><span>${n}</span><span class="bar"><u class="${i===0?'best':''}" style="width:${v/1.5*100}%"></u></span><b style="text-align:right">${v.toFixed(2)}</b></div>`).join('');
+  const sg=x=>(x>0?'+':'−')+Math.abs(x).toFixed(1);
+  const table=rows=>`<table><thead><tr><th scope="col">Deck</th><th scope="col" class="n">We said</th><th scope="col" class="n">Showed up</th><th scope="col" class="n">Miss</th></tr></thead><tbody>${rows.map(r=>`<tr class="line"><th scope="row" style="height:${small?32:36}px">${esc(r.d)}</th><td class="n">${r.f.toFixed(1)}%</td><td class="n">${r.a.toFixed(1)}%</td><td class="n mute">${sg(r.f-r.a)}</td></tr>`).join('')}</tbody></table>`;
+  const tested='beat the weighted average on 27 of 33 weekends';
+  if(small) return `<h1>Report card</h1><p class="mute">Ascent Dallas, 412 players. Average miss per deck in points; shorter is better.</p>${bars}<p class="mute">A perfect forecast would still miss by about 0.6. In earlier seasons, trend and win rate ${tested}, by a modest margin. That test doesn’t cover the weeks right after a new set.</p>${table(top)}<h2 style="margin-top:16px">Where we missed most</h2>${table(missed)}<p class="mute">Next: Ascent Auckland, January 22 to 24.</p>`;
+  return `<h1>Report card</h1><p class="mute" style="max-width:66ch">Every forecast gets checked against who showed up. First up is Ascent Dallas, December 5, with 412 players. We locked four methods using only results from before that day.</p>
+    <section class="panel"><h2>Average miss per deck</h2><p class="mute">In percentage points. Shorter is better. Even a perfect forecast would miss by about 0.6, because luck decides part of who turns up.</p>${bars}<p style="border-left:3px solid #79c8ff;padding-left:12px">Trend and win rate came closest. One event can’t prove much, so we also tested earlier seasons without retuning anything: it ${tested}. The gain is modest, about 0.08 points per deck on a miss of roughly 1.2, and that test doesn’t cover the first weeks after a new set.</p></section>
+    <div style="display:flex;flex-wrap:wrap;gap:20px;margin-top:20px"><section class="panel" style="flex:1 1 480px"><h2>The eight most played decks</h2>${table(top)}</section><section class="panel" style="flex:1 1 400px"><h2>Where we missed most</h2>${table(missed)}<p class="mute">These are from the trend and win rate method. Decks that jump from almost nothing are the hardest to see coming.</p></section></div>
+    <p class="mute">Next: Ascent Auckland, January 22 to 24. Its score goes here afterward.</p>`;
+}
+
+/* ---------- shell ---------- */
+const view=()=>{const h=location.hash.slice(1);return VIEWS.some(v=>v[0]===h)?h:'forecast'};
+function render(){
+  const v=view();
+  $('nav').innerHTML=`<a class="brand" href="#forecast" aria-label="Arcane Sight">${MARK}<b>ARCANE<br> SIGHT</b></a><div class="tabs">${VIEWS.map(([id,l,s])=>`<a href="#${id}"${id===v?' aria-current="page"':''}><span class="l">${l}</span><span class="s">${s}</span></a>`).join('')}</div>`;
+  if(!D) return;
+  const key=document.activeElement&&document.activeElement.dataset.k, grid=$('[data-scroll]'), left=grid?grid.scrollLeft:0;
+  $('#view').innerHTML={forecast,matchups,try:tryView,report}[v]();
+  if(left&&$('[data-scroll]')) $('[data-scroll]').scrollLeft=left;
+  if(key){const el=$(`[data-k="${key}"]`);if(el)el.focus({preventScroll:true})}
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-a]'); if(!t) return;
+  const a=t.dataset.a, v=t.dataset.v;
+  if(a==='sel') S.sel=+v;
+  else if(a==='room'){S.n=v;S.rounds=''}
+  else if(a==='pct') S.pct=!!v;
+  else if(a==='season'){S.season=+v;S.deck=0}
+  else if(a==='grid') S.grid=!!v;
+  else if(a==='open') S.open=S.open===+v?-1:+v;
+  render();
+});
+document.addEventListener('change',e=>{
+  const k=e.target.dataset.k;
+  if(k==='n'){S.n=e.target.value.slice(0,4);S.rounds=''}
+  else if(k==='rounds') S.rounds=e.target.value.slice(0,2);
+  else if(k==='deck') S.deck=+e.target.value;
+  else return;
+  setTimeout(render,0);   // let focus move to the next field first
+});
+addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+phone.addEventListener('change',render);
+
+function start(saved){
+  if(saved&&saved.S) Object.assign(S,saved.S);
+  window.claude?.hot?.snapshot?.(()=>({S}));
+  render();
+  fetch('data.json').then(r=>{if(!r.ok)throw r.status;return r.json()}).then(d=>{
+    D=d; TOP=d.forecast.filter(x=>x.name!=='Rogue').slice(0,10);
+    render();
+    const f=$('#foot');f.hidden=false;
+    f.innerHTML=`<h2>How the forecast works</h2><p>Each public decklist gets an archetype from the card rules Fractal of Insight publishes. Recent and larger events count more, and decks that are rising or winning are nudged up. After a new set, last season’s forecast counts as only 100 decks and every new decklist is added on top.</p><p>Bans from December 11: Burst Asunder, Abnegation, Mend Flesh and Chalice of Blood. Fractal is set to zero. Other decks that lost cards are not adjusted, so Umbra Guardian, Umbra Alice, Exia Warrior and Whirlpool Mill may be forecast too high.</p><p>Data: <a href="https://api-docs.gatcg.com/endpoints/omnidex">Omnidex API</a>. Archetype rules: <a href="https://fractalofin.site/">Fractal of Insight</a>. Bans: <a href="https://www.gatcg.com/article/ban-and-restricted-december-11th-2026">December 11 update</a>. Arcane Sight is an unofficial fan project and is not affiliated with Weebs of the Shore.</p>`;
+  }).catch(()=>{$('#view').innerHTML='<p>The forecast could not load. Reload the page to try again.</p>'});
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+</script>
+</body></html>
